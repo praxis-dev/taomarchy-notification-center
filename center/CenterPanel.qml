@@ -45,6 +45,8 @@ Panel {
   readonly property string glyphBellOutline: "\u{F009C}"
   readonly property string glyphClose: "\u{F0156}"
   readonly property string glyphSend: "\u{F048A}"
+  readonly property string glyphMore: "\u{F0140}"
+  readonly property string glyphLess: "\u{F0143}"
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
@@ -79,6 +81,16 @@ Panel {
   property string replyDraft: ""
   onReplyKeyChanged: replyDraft = ""
 
+  // The entries shown whole, by key: a click on the arrow that hovering shows.
+  property var expanded: ({})
+  function toggleExpanded(key) {
+    var next = {}
+    for (var k in expanded) next[k] = true
+    if (next[key]) delete next[key]
+    else next[key] = true
+    expanded = next
+  }
+
   property bool settingsOpen: false
   // What has its "for how long" choices open: "all", "app:<name>" or "workspace:<id>".
   property string choosing: ""
@@ -100,6 +112,7 @@ Panel {
     if (opened) {
       settingsOpen = false
       choosing = ""
+      expanded = ({})
       shown = 60
       if (panelFlick) panelFlick.contentY = 0
       Qt.callLater(function() { if (panel.loadedContent && root.replyKey === "") panel.loadedContent.forceActiveFocus() })
@@ -625,6 +638,9 @@ Panel {
     readonly property bool replying: canReply && root.replyKey === key
     readonly property double appUntil: root.mutes.apps[CS.sourceKey(entry)] || 0
     readonly property string bodyLine: Markup.oneLine(entry.body || "")
+    readonly property bool whole: root.expanded[key] === true
+    // Cut short now, or shown whole and able to fold back.
+    readonly property bool expandable: whole || summaryText.truncated || bodyText.truncated
 
     implicitHeight: content.implicitHeight + Style.space(14)
 
@@ -659,6 +675,17 @@ Panel {
       anchors.top: parent.top
       anchors.topMargin: Style.space(3)
       spacing: Style.space(2)
+
+      Button {
+        visible: row.expandable
+        text: row.whole ? root.glyphLess : root.glyphMore
+        tooltipText: row.whole ? strings.t("collapse") : strings.t("expand")
+        fontSize: Style.font.caption
+        verticalPadding: Style.space(2)
+        foreground: root.dim
+        fontFamily: root.fontFamily
+        onClicked: root.toggleExpanded(row.key)
+      }
 
       Button {
         visible: row.source !== "" && row.appUntil === 0
@@ -735,6 +762,7 @@ Panel {
         }
 
         Text {
+          id: summaryText
           textFormat: Text.PlainText
           Layout.fillWidth: true
           visible: text !== ""
@@ -744,11 +772,12 @@ Panel {
           font.pixelSize: Style.font.body
           font.bold: row.entry.read !== true
           elide: Text.ElideRight
-          maximumLineCount: 2
+          maximumLineCount: row.whole ? 20 : 2
           wrapMode: Text.Wrap
         }
 
         Text {
+          id: bodyText
           textFormat: Text.PlainText
           Layout.fillWidth: true
           visible: text !== ""
@@ -758,7 +787,7 @@ Panel {
           font.family: root.fontFamily
           font.pixelSize: Style.font.bodySmall
           elide: Text.ElideRight
-          maximumLineCount: 2
+          maximumLineCount: row.whole ? 200 : 2
           wrapMode: Text.Wrap
         }
 

@@ -20,6 +20,8 @@
   "for.forever": "Until I unmute",
   "deleteAll": "Delete all",
   "delete": "Delete",
+  "expand": "Show all of it",
+  "collapse": "Show less",
   "older": "Show %1 older",
   "entry.from": "%1 · workspace %2",
   "reply": "Reply",

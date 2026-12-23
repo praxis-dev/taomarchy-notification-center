@@ -14,6 +14,8 @@ place: a bell in the bar with a panel that lists every notification.
   the workspace that app's window was on, and when.
 - A click on an entry takes you to the app's window, on whatever workspace it
   is, and to the conversation when the app supports that.
+- An entry shows two lines of its text. When there is more, an arrow appears
+  on the entry under the pointer and opens the whole text.
 - An entry can be deleted, and so can the whole list.
 - "Mute all", "Mute app" and the mute of a workspace each ask for how long:
   an hour, eight hours, until tomorrow morning, or until you unmute. A muted
