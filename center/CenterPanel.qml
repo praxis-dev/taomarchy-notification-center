@@ -649,6 +649,38 @@ Panel {
       onClicked: root.openEntry(row.key)
     }
 
+    // Over the time, and outside the layout: a row is as tall under the
+    // pointer as it is without it.
+    Row {
+      z: 2
+      visible: hover.hovered
+      anchors.right: parent.right
+      anchors.rightMargin: Style.space(4)
+      anchors.top: parent.top
+      anchors.topMargin: Style.space(3)
+      spacing: Style.space(2)
+
+      Button {
+        visible: row.source !== "" && row.appUntil === 0
+        text: strings.t("muteApp")
+        fontSize: Style.font.caption
+        verticalPadding: Style.space(2)
+        foreground: root.dim
+        fontFamily: root.fontFamily
+        onClicked: root.choose("entry:" + row.key)
+      }
+
+      Button {
+        text: root.glyphClose
+        tooltipText: strings.t("delete")
+        fontSize: Style.font.caption
+        verticalPadding: Style.space(2)
+        foreground: root.dim
+        fontFamily: root.fontFamily
+        onClicked: if (root.center) root.center.remove(row.key)
+      }
+    }
+
     RowLayout {
       id: content
       anchors.left: parent.left
@@ -689,34 +721,16 @@ Panel {
             elide: Text.ElideRight
           }
 
+          // Keeps its place under the pointer, so the row does not change
+          // size when the buttons below take its spot.
           Text {
+            id: timeLabel
             textFormat: Text.PlainText
-            visible: !hover.hovered
+            opacity: hover.hovered ? 0 : 1
             text: root.timeText(row.entry.ts || 0)
             color: root.dim
             font.family: root.fontFamily
             font.pixelSize: Style.font.caption
-          }
-
-          Button {
-            visible: hover.hovered && row.source !== "" && row.appUntil === 0
-            text: strings.t("muteApp")
-            fontSize: Style.font.caption
-            verticalPadding: 0
-            foreground: root.dim
-            fontFamily: root.fontFamily
-            onClicked: root.choose("entry:" + row.key)
-          }
-
-          Button {
-            visible: hover.hovered
-            text: root.glyphClose
-            tooltipText: strings.t("delete")
-            fontSize: Style.font.caption
-            verticalPadding: 0
-            foreground: root.dim
-            fontFamily: root.fontFamily
-            onClicked: if (root.center) root.center.remove(row.key)
           }
         }
 
@@ -744,7 +758,7 @@ Panel {
           font.family: root.fontFamily
           font.pixelSize: Style.font.bodySmall
           elide: Text.ElideRight
-          maximumLineCount: hover.hovered ? 8 : 2
+          maximumLineCount: 2
           wrapMode: Text.Wrap
         }
 

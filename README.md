@@ -93,7 +93,7 @@ cd ~/.local/share/taomarchy-notification-center
 It installs the hook
 (`~/.config/omarchy/hooks/post-update.d/notification-center`), builds the copy
 and enables it, which turns Omarchy's own notification daemon off and puts the
-bell right of the clock. Move it with `omarchy bar put`.
+bell at the end of the bar. Move it with `omarchy bar put`.
 
 ## Remove
 

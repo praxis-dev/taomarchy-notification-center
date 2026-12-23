@@ -25,7 +25,7 @@ notification text, no lists of what one person has installed.
 - The daemon is `keepLoaded`: a rebuilt copy is taken at the next start of
   the shell, not on save.
 - Try a change in a test desktop: `NO_RESCAN=1 DEST=<copy of ~/.config/omarchy>/plugins ./rebuild`,
-  the copy listed in that `shell.json` (`bar.layout.centerEnd`, and
+  the copy listed in that `shell.json` (`bar.layout.right`, and
   `omarchy.notifications` in `disabledPlugins`), then restart that desktop's
   shell. The test desktop has a session bus of its own: reach it from outside
   through `/proc/<pid of its quickshell>/root` and the path in that process's
