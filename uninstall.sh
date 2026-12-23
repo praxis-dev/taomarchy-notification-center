@@ -9,4 +9,4 @@ rm -f "$HOME/.config/omarchy/hooks/post-update.d/notification-center"
 rm -rf "$HOME/.config/omarchy/plugins/$id"
 omarchy-shell -q shell rescanPlugins || true
 # Omarchy's own daemon starts with the shell.
-[[ $(omarchy-shell -q notifications ping 2>/dev/null) == ok ]] || omarchy-restart-shell
+[[ $(omarchy-shell notifications ping 2>/dev/null) == ok ]] || omarchy-restart-shell

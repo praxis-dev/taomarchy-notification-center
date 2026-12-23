@@ -19,7 +19,7 @@ omarchy-plugin-enable "$id"
 # The daemon is kept loaded across plugin reloads, so a shell that still runs
 # the other one is restarted.
 for (( attempt = 0; attempt < 20; attempt++ )); do
-  [[ $(omarchy-shell -q notifications centerState 2>/dev/null) == \{* ]] && exit 0
+  [[ $(omarchy-shell notifications centerState 2>/dev/null) == \{* ]] && exit 0
   sleep 0.1
 done
 omarchy-restart-shell
