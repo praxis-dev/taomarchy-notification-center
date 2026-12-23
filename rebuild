@@ -1,0 +1,42 @@
+#!/bin/bash
+# Rebuilds the copy of Omarchy's notification plugin that has the notification
+# center, from the packaged plugin, so the copy follows every Omarchy update.
+# Run by the post-update hook; safe to run by hand.
+# DEST and ID can be set to build the copy somewhere else.
+set -euo pipefail
+
+SRC="${OMARCHY_PATH:-/usr/share/omarchy}/shell/plugins/notifications"
+DEST="${DEST:-$HOME/.config/omarchy/plugins}"
+ID="${ID:-${USER:-$(id -un)}.notifications}"
+HERE="$(dirname "$(readlink -f "$0")")"
+
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT
+
+fail() {
+  local msg="Omarchy changed its notifications. The old copy is still in use; the rebuild script needs an update."
+  echo "notification-center: $1" >&2
+  omarchy-notification-send "Notification center: rebuild failed" "$msg" 2>/dev/null || notify-send "Notification center: rebuild failed" "$msg" || true
+  exit 1
+}
+
+cp -aL "$SRC/." "$stage/"
+chmod -R u+w "$stage"
+cp -a "$HERE/center/." "$stage/"
+sed -i "s/@ID@/$ID/g" "$stage/CenterPanel.qml"
+python3 "$HERE/patch.py" "$stage" || fail "the packaged notification plugin no longer has the lines this tweak replaces"
+
+jq --arg id "$ID" --slurpfile widget "$HERE/widget.json" '
+  .id = $id | .name = "Notification center" |
+  .description = "Notification daemon with a notification center in the bar" |
+  .kinds = ["service", "bar-widget"] |
+  .entryPoints.barWidget = "CenterPanel.qml" |
+  .barWidget = $widget[0] |
+  .omarchy = ((.omarchy // {}) + {clonedFrom: "omarchy.notifications"}) | del(.omarchy.clonePaths)
+' "$SRC/manifest.json" >"$stage/manifest.json"
+
+mkdir -p "$DEST/$ID"
+if [[ -n $(rsync -rc --delete --itemize-changes "$stage/" "$DEST/$ID/") ]]; then
+  echo "rebuilt $ID"
+  [[ -n ${NO_RESCAN:-} ]] || omarchy-shell -q shell rescanPlugins || true
+fi

@@ -1,0 +1,13 @@
+{
+  "displayName": "Notification center",
+  "description": "Every notification that arrived, by day, with mutes and replies.",
+  "category": "System",
+  "aliases": [
+    "notifications",
+    "notification center",
+    "bell",
+    "inbox"
+  ],
+  "allowMultiple": false,
+  "defaultSection": "centerEnd"
+}
